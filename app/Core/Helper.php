@@ -157,8 +157,8 @@ function upload_file(array $file, string $destinationDir, array $allowedExtensio
         return ['success' => false, 'fileName' => null, 'error' => 'Tipe konten file bukan gambar yang valid.'];
     }
 
-    // Buat nama unik acak
-    $newFileName = uniqid('img_', true) . '.' . $ext;
+    // Buat nama unik tanpa dot ganda (uniqid(true) menghasilkan dot di tengah yang merusak PHP built-in server)
+    $newFileName = 'img_' . bin2hex(random_bytes(8)) . '_' . time() . '.' . $ext;
     $targetPath = rtrim($destinationDir, '/') . '/' . $newFileName;
 
     // Pastikan folder tujuan ada

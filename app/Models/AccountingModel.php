@@ -99,8 +99,12 @@ class AccountingModel
             return false; // Jurnal tidak seimbang!
         }
 
+        $ownsTransaction = !$this->db->inTransaction();
+
         try {
-            $this->db->beginTransaction();
+            if ($ownsTransaction) {
+                $this->db->beginTransaction();
+            }
 
             // 1. Insert ke jurnal_umum
             $sqlJurnal = "INSERT INTO jurnal_umum (tanggal_transaksi, deskripsi, referensi, created_by)
@@ -127,18 +131,52 @@ class AccountingModel
                 $this->db->execute();
             }
 
-            $this->db->commit();
+            if ($ownsTransaction) {
+                $this->db->commit();
+            }
             return $id_jurnal;
         } catch (Exception $e) {
-            $this->db->rollBack();
+            if ($ownsTransaction && $this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            if (!$ownsTransaction) {
+                throw $e;
+            }
             return false;
         }
     }
 
     /**
+     * Mengambil saldo terkini untuk akun Kas Tunai (111) dan Kas Bank (112)
+     */
+    public function getKasBankBalances(): array
+    {
+        $sql = "SELECT c.kode_akun, c.nama_akun,
+                       COALESCE(SUM(CASE WHEN jd.posisi = 'Debet' THEN jd.nominal ELSE 0 END), 0) -
+                       COALESCE(SUM(CASE WHEN jd.posisi = 'Kredit' THEN jd.nominal ELSE 0 END), 0) AS saldo
+                FROM coa c
+                LEFT JOIN jurnal_detail jd ON c.kode_akun = jd.kode_akun
+                WHERE c.kode_akun IN ('111', '112')
+                GROUP BY c.kode_akun, c.nama_akun
+                ORDER BY c.kode_akun ASC";
+        $this->db->query($sql);
+        $rows = $this->db->resultSet();
+
+        $balances = [];
+        foreach ($rows as $r) {
+            $balances[$r['kode_akun']] = [
+                'kode_akun' => $r['kode_akun'],
+                'nama_akun' => $r['nama_akun'],
+                'saldo'     => (float)$r['saldo'],
+            ];
+        }
+        return $balances;
+    }
+
+    /**
      * TRIGGER AKUNTANSI 1:
      * Saat Pesanan Lunas dibayar (Uang Masuk), dicatat sebagai Pendapatan Diterima di Muka
-     * Debet: Kas/Bank (112 atau 111) | Kredit: Pendapatan Diterima di Muka (212)
+     * Debet: Kas/Bank (112 atau 111) | Kredit: Pendapatan Diterima di Muka (213)
      */
     public function recordUnearnedRevenue(string $id_pesanan, float $totalHarga, string $metodePembayaran, ?int $userId = null): bool
     {
@@ -150,7 +188,7 @@ class AccountingModel
         }
 
         $kodeKas = ($metodePembayaran === 'midtrans') ? '112' : '111'; // 112 Kas Bank, 111 Kas Tunai
-        $kodeUangMuka = '212'; // Pendapatan Diterima di Muka (Kewajiban)
+        $kodeUangMuka = '213'; // Pendapatan Diterima di Muka (Kewajiban)
 
         $details = [
             [
@@ -172,7 +210,7 @@ class AccountingModel
     /**
      * TRIGGER AKUNTANSI 2:
      * Saat Pengerjaan Jasa Selesai & QC Disetujui (Kewajiban Gugur -> Pendapatan Diakui)
-     * Debet: Pendapatan Diterima di Muka (212) | Kredit: Pendapatan Jasa Kebersihan (411)
+     * Debet: Pendapatan Diterima di Muka (213) | Kredit: Pendapatan Jasa Kebersihan (411)
      */
     public function recordEarnedRevenue(string $id_pesanan, float $totalHarga, ?int $userId = null): bool
     {
@@ -183,7 +221,7 @@ class AccountingModel
             return true;
         }
 
-        $kodeUangMuka   = '212'; // Pendapatan Diterima di Muka
+        $kodeUangMuka   = '213'; // Pendapatan Diterima di Muka
         $kodePendapatan = '411'; // Pendapatan Jasa Kebersihan
 
         $details = [
@@ -417,8 +455,9 @@ class AccountingModel
         $totalHarta = $totalKewajiban = $totalModal = 0;
 
         foreach ($rows as $row) {
-            // Saldo bersih: ikuti saldo normal akun
-            $saldo = ($row['saldo_normal'] === 'Debet')
+            // Ikuti arah kategori Neraca: Harta (Debet - Kredit), Kewajiban & Modal (Kredit - Debet)
+            // Sehingga akun kontra seperti 122 Akumulasi Penyusutan (Kredit) & 312 Prive (Debet) otomatis menjadi pengurang
+            $saldo = ($row['kategori'] === 'Harta')
                 ? (float)$row['total_debet'] - (float)$row['total_kredit']
                 : (float)$row['total_kredit'] - (float)$row['total_debet'];
 
@@ -514,6 +553,127 @@ class AccountingModel
             'total_masuk'  => $totalMasuk,
             'total_keluar' => $totalKeluar,
             'saldo_akhir'  => $saldoAwal + $totalMasuk - $totalKeluar
+        ];
+    }
+
+    /**
+     * Membangun data Buku Besar (General Ledger) untuk 1 akun beserta Saldo Awal & Saldo Berjalan (Running Balance)
+     */
+    private function buildSingleLedgerBlock(array $akun, string $startDate, string $endDate): array
+    {
+        $kodeAkun    = $akun['kode_akun'];
+        $isDebetNorm = ($akun['saldo_normal'] === 'Debet');
+
+        // 1. Hitung Saldo Awal (mutasi sebelum startDate)
+        $sqlAwal = "SELECT
+                        COALESCE(SUM(CASE WHEN jd.posisi = 'Debet'  THEN jd.nominal ELSE 0 END), 0) AS sum_debet,
+                        COALESCE(SUM(CASE WHEN jd.posisi = 'Kredit' THEN jd.nominal ELSE 0 END), 0) AS sum_kredit
+                    FROM jurnal_detail jd
+                    JOIN jurnal_umum ju ON jd.id_jurnal = ju.id_jurnal
+                    WHERE jd.kode_akun = :kode_akun
+                      AND ju.tanggal_transaksi < :startDate";
+        $this->db->query($sqlAwal);
+        $this->db->bind(':kode_akun', $kodeAkun);
+        $this->db->bind(':startDate', $startDate);
+        $awalRow   = $this->db->single();
+        $awalDebet = (float)($awalRow['sum_debet'] ?? 0);
+        $awalKredit = (float)($awalRow['sum_kredit'] ?? 0);
+        $saldoAwal = $isDebetNorm
+            ? round($awalDebet - $awalKredit, 2)
+            : round($awalKredit - $awalDebet, 2);
+
+        // 2. Ambil mutasi transaksi dalam rentang tanggal secara kronologis (lama ke baru)
+        $sqlMutasi = "SELECT ju.id_jurnal, ju.tanggal_transaksi, ju.referensi, ju.deskripsi,
+                             jd.posisi, jd.nominal
+                      FROM jurnal_detail jd
+                      JOIN jurnal_umum ju ON jd.id_jurnal = ju.id_jurnal
+                      WHERE jd.kode_akun = :kode_akun
+                        AND ju.tanggal_transaksi BETWEEN :startDate AND :endDate
+                      ORDER BY ju.tanggal_transaksi ASC, ju.id_jurnal ASC, jd.id_detail ASC";
+        $this->db->query($sqlMutasi);
+        $this->db->bind(':kode_akun', $kodeAkun);
+        $this->db->bind(':startDate', $startDate);
+        $this->db->bind(':endDate', $endDate);
+        $rows = $this->db->resultSet();
+
+        $runningBalance = $saldoAwal;
+        $totalDebet     = 0.0;
+        $totalKredit    = 0.0;
+        $mutasi         = [];
+
+        foreach ($rows as $r) {
+            $debet  = ($r['posisi'] === 'Debet') ? round((float)$r['nominal'], 2) : 0.0;
+            $kredit = ($r['posisi'] === 'Kredit') ? round((float)$r['nominal'], 2) : 0.0;
+
+            $runningBalance = $isDebetNorm
+                ? round($runningBalance + $debet - $kredit, 2)
+                : round($runningBalance + $kredit - $debet, 2);
+
+            $totalDebet  = round($totalDebet + $debet, 2);
+            $totalKredit = round($totalKredit + $kredit, 2);
+
+            $mutasi[] = [
+                'id_jurnal'         => (int)$r['id_jurnal'],
+                'tanggal_transaksi' => $r['tanggal_transaksi'],
+                'referensi'         => $r['referensi'],
+                'deskripsi'         => $r['deskripsi'],
+                'debet'             => $debet,
+                'kredit'            => $kredit,
+                'saldo_berjalan'    => $runningBalance,
+            ];
+        }
+
+        return [
+            'akun'         => $akun,
+            'saldo_awal'   => $saldoAwal,
+            'mutasi'       => $mutasi,
+            'total_debet'  => $totalDebet,
+            'total_kredit' => $totalKredit,
+            'saldo_akhir'  => $runningBalance,
+        ];
+    }
+
+    /**
+     * Laporan Buku Besar (General Ledger) berdasarkan kode akun ('111', '112', ..., atau 'ALL') dan periode
+     */
+    public function getBukuBesar(string $kodeAkun = '111', string $startDate = '', string $endDate = ''): array
+    {
+        if ($startDate === '') {
+            $startDate = date('Y-m-01');
+        }
+        if ($endDate === '') {
+            $endDate = date('Y-m-d');
+        }
+
+        $coaList = $this->getCoa();
+        $coaMap  = [];
+        foreach ($coaList as $c) {
+            $coaMap[$c['kode_akun']] = $c;
+        }
+
+        $ledgers = [];
+        if ($kodeAkun === 'ALL') {
+            foreach ($coaList as $c) {
+                $block = $this->buildSingleLedgerBlock($c, $startDate, $endDate);
+                if (abs($block['saldo_awal']) > 0.001 || !empty($block['mutasi'])) {
+                    $ledgers[] = $block;
+                }
+            }
+        } else {
+            if (!isset($coaMap[$kodeAkun])) {
+                $kodeAkun = isset($coaMap['111']) ? '111' : ($coaList[0]['kode_akun'] ?? '');
+            }
+            if ($kodeAkun !== '' && isset($coaMap[$kodeAkun])) {
+                $ledgers[] = $this->buildSingleLedgerBlock($coaMap[$kodeAkun], $startDate, $endDate);
+            }
+        }
+
+        return [
+            'coaList'      => $coaList,
+            'selectedAkun' => $kodeAkun,
+            'startDate'    => $startDate,
+            'endDate'      => $endDate,
+            'ledgers'      => $ledgers,
         ];
     }
 }

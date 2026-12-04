@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($title ?? 'KosClean - Jasa Bersih Kos Semarang') ?></title>
     
-    <!-- Google Fonts: Outfit (Judul Catchy, Bold & Santai) + Plus Jakarta Sans (Penjelasan Elegan & Nyaman Dibaca) -->
+    <!-- Google Fonts: Sora (Logo, H1, Judul Kartu) + Plus Jakarta Sans (Semua Teks Lainnya) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
     
     <!-- Bootstrap 5 CSS & Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -17,25 +17,25 @@
     <!-- Tema Warna Eksklusif Sesuai Palet Gambar 4 Warna -->
     <style>
         :root {
-            /* 4 WARNA UTAMA SESUAI GAMBAR PALET SWATCH */
-            --color-dark: #484B6A;          /* Band 1: Deep Slate Indigo / Twilight Navy */
-            --color-slate-blue: #8F99B5;    /* Band 2: Dusty Periwinkle / Slate Blue */
-            --color-sand: #D8CEBE;          /* Band 3: Warm Oatmeal Sand / Soft Taupe */
-            --color-cream: #FAF1DC;         /* Band 4: Warm Vanilla Cream / Pale Ivory */
+            /* 4 WARNA UTAMA SESUAI PALET */
+            --color-dark: #3B3E52;          /* Navy / Deep Slate */
+            --color-slate-blue: #8F99B5;    /* Slate Blue */
+            --color-sand: #D8CEBE;          /* Warm Oatmeal Sand */
+            --color-cream: #F4ECE1;         /* Warm Vanilla Cream */
             
-            /* Warna Pendukung Kontras Tinggi & Keterbacaan Optimal */
-            --color-dark-deep: #2F3249;     /* Deep Twilight (Footer, Hero dark gradient) */
-            --color-heading: #2D3047;       /* Judul Utama (Sangat tegas, tajam, mudah dibaca) */
-            --color-body-text: #41455C;     /* Penjelasan / Body (Kontras tinggi > 8:1, nyaman di mata) */
-            --color-muted: #64687F;         /* Teks sekunder yang tetap terbaca jelas */
+            /* Warna Pendukung Kontras Tinggi */
+            --color-dark-deep: #3B3E52;     /* Selaras Hero & Footer (#3B3E52) */
+            --color-heading: #2D3047;       /* Judul Utama */
+            --color-body-text: #41455C;     /* Penjelasan / Body */
+            --color-muted: #64687F;         /* Teks sekunder */
             --color-card-bg: #FFFFFF;       /* Background kartu putih bersih */
             --color-page-bg: #FAF6ED;       /* Canvas latar belakang: warm cream lembut */
             
             /* Gradasi Harmonis & Modern */
-            --gradient-primary: linear-gradient(135deg, #484B6A 0%, #383A52 60%, #545B7A 100%);
-            --gradient-hero: linear-gradient(140deg, #484B6A 0%, #35384F 55%, #424663 100%);
-            --primary-gradient: linear-gradient(135deg, #484B6A 0%, #383A52 60%, #545B7A 100%); /* Alias backward compatibility */
-            --gradient-cream-sand: linear-gradient(135deg, #FAF1DC 0%, #D8CEBE 100%);
+            --gradient-primary: linear-gradient(135deg, #3B3E52 0%, #282A37 60%, #484B6A 100%);
+            --gradient-hero: linear-gradient(140deg, #3B3E52 0%, #282A37 60%, #323548 100%);
+            --primary-gradient: linear-gradient(135deg, #3B3E52 0%, #282A37 60%, #484B6A 100%);
+            --gradient-cream-sand: linear-gradient(135deg, #F4ECE1 0%, #D8CEBE 100%);
             
             /* Alias kompatibilitas tema */
             --color-deep-blue: #484B6A;
@@ -49,12 +49,12 @@
             --shadow-hover: 0 18px 42px -10px rgba(72, 75, 106, 0.22);
         }
 
-        /* TIPOGRAFI: PEMBEDAAN JELAS, TAJAM & SANGAT MUDAH DIBACA */
+        /* TIPOGRAFI: SORA (LOGO, H1, H2, JUDUL KARTU, FOOTER HEADING) + PLUS JAKARTA SANS (SEMUA TEKS LAINNYA) */
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 0.98rem;
             font-weight: 400;
-            line-height: 1.7;
+            line-height: 1.6;
             background-color: var(--color-page-bg);
             color: var(--color-body-text);
             min-height: 100vh;
@@ -63,31 +63,59 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* JUDUL: FONT OUTFIT (BOLD, CATCHY, TEGAS & MENARIK) */
-        h1, h2, h3, h4, h5, h6, 
-        .h1, .h2, .h3, .h4, .h5, .h6, 
-        .navbar-brand, .font-heading {
-            font-family: 'Outfit', sans-serif;
+        /* FONT SORA KHUSUS: LOGO 'KosClean', JUDUL (h1, h2, judul kartu, judul kolom footer) */
+        h1, h2, .h1, .h2,
+        .navbar-brand,
+        .navbar-brand-logo,
+        .hero-title,
+        .hero-service-title,
+        .card-title,
+        .footer-heading,
+        .font-sora {
+            font-family: 'Sora', sans-serif !important;
+            letter-spacing: -0.02em;
             font-weight: 700;
-            color: var(--color-heading);
-            letter-spacing: -0.025em;
-            line-height: 1.28;
         }
 
-        /* PENJELASAN: FONT PLUS JAKARTA SANS (LEMBUT, SANTAI & SANGAT MUDAH DIBACA) */
-        p, .font-body, .text-explanation {
+        /* FONT PLUS JAKARTA SANS UNTUK SELURUH TEKS LAINNYA */
+        h3, h4, h5, h6,
+        p, .font-body, .text-explanation,
+        .nav-link, .btn, .badge,
+        .form-control, .form-select, small, span, li, a {
             font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        h3, h4, h5, h6 {
+            font-weight: 700;
+            color: var(--color-heading);
+            letter-spacing: -0.015em;
+            line-height: 1.3;
+        }
+
+        p, .font-body, .text-explanation {
             color: var(--color-body-text);
             font-size: 0.96rem;
-            line-height: 1.7;
             margin-bottom: 1rem;
+        }
+
+        /* TABULAR NUMS & FONT SEMIBOLD AGAR ANGKA SEJAJAR RAPI & MENYATU ALAMI */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums !important;
+        }
+
+        .font-semibold, .fw-semibold {
+            font-weight: 600 !important;
+        }
+
+        .whitespace-nowrap, .text-nowrap {
+            white-space: nowrap !important;
         }
 
         .lead {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 1.12rem;
+            font-size: 1.1rem;
             font-weight: 400;
-            line-height: 1.72;
+            line-height: 1.65;
             color: var(--color-body-text);
         }
 
@@ -115,32 +143,43 @@
         }
 
         .hero-badge {
-            background-color: rgba(143, 153, 181, 0.25);
-            border: 1px solid rgba(250, 241, 220, 0.35);
-            color: var(--color-cream) !important;
-            backdrop-filter: blur(8px);
+            background-color: rgba(244, 236, 225, 0.12);
+            border: 1px solid rgba(244, 236, 225, 0.25);
+            color: #F4ECE1 !important;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
         }
 
-        /* NAVBAR ELEGAN DENGAN DEEP SLATE INDIGO */
+        /* NAVBAR SOLID NAVY (#3B3E52) MENYENTUH TOP 0 TANPA CELAH */
         .navbar-custom {
-            background-color: var(--color-dark) !important;
-            box-shadow: 0 4px 20px rgba(47, 50, 73, 0.22);
-            border-bottom: 2px solid rgba(143, 153, 181, 0.25);
+            background-color: #3B3E52 !important;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 4px 20px rgba(24, 26, 36, 0.35);
+            border-bottom: 1px solid rgba(244, 236, 225, 0.12);
+            top: 0 !important;
+            margin: 0 !important;
+            width: 100% !important;
+            border-radius: 0 !important;
+            z-index: 1030;
         }
 
         .navbar-brand-logo {
-            font-family: 'Outfit', sans-serif;
-            font-weight: 800;
+            font-family: 'Sora', sans-serif;
+            font-weight: 700;
             font-size: 1.45rem;
-            letter-spacing: -0.03em;
+            letter-spacing: -0.02em;
             color: #FFFFFF !important;
         }
 
         .nav-link {
-            font-family: 'Outfit', sans-serif;
-            font-weight: 600;
-            font-size: 0.95rem;
-            color: rgba(250, 241, 220, 0.88) !important;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 500;
+            font-size: 0.94rem;
+            line-height: 1.6;
+            color: #D1D5DB !important;
             transition: all 0.25s ease;
             padding: 8px 16px !important;
             border-radius: 50px;
@@ -148,7 +187,47 @@
 
         .nav-link:hover, .nav-link.active {
             color: #FFFFFF !important;
-            background-color: rgba(143, 153, 181, 0.25);
+            background-color: rgba(244, 236, 225, 0.14);
+        }
+
+        /* KARTU LAYANAN GLASSMORPHISM & AMBIENT GLOW (ANTIGRAVITY) */
+        .hero-ambient-glow {
+            position: absolute;
+            inset: -28px;
+            background: radial-gradient(circle at 60% 42%, rgba(244, 236, 225, 0.22), rgba(143, 153, 181, 0.14) 48%, transparent 72%);
+            filter: blur(38px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .hero-glass-card {
+            position: relative;
+            z-index: 1;
+            background: rgba(40, 42, 55, 0.65);
+            border: 1px solid rgba(244, 236, 225, 0.18);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 24px 48px -12px rgba(15, 17, 26, 0.45);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease;
+        }
+
+        .hero-glass-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 32px 64px -12px rgba(15, 17, 26, 0.55), 0 0 30px rgba(244, 236, 225, 0.2);
+            border-color: rgba(244, 236, 225, 0.42);
+        }
+
+        .hero-service-item {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(244, 236, 225, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .hero-service-item:hover {
+            transform: translateY(-2px);
+            background: rgba(244, 236, 225, 0.12);
+            border-color: rgba(244, 236, 225, 0.25);
+            box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.25);
         }
 
         /* TOMBOL (PILL SHAPE, TACTILE, SANTAI & RAMAH PENGGUNA) */
@@ -156,39 +235,39 @@
             background: var(--gradient-primary);
             color: #FFFFFF !important;
             border: none;
-            font-family: 'Outfit', sans-serif;
-            font-weight: 700;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
             padding: 12px 28px;
             border-radius: 50px;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, filter 0.3s ease;
             box-shadow: 0 6px 20px rgba(72, 75, 106, 0.3);
         }
 
         .btn-brand-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 28px rgba(72, 75, 106, 0.4);
-            filter: brightness(1.1);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(72, 75, 106, 0.4);
+            filter: brightness(1.08);
         }
 
-        /* Tombol CTA Warm Vanilla Cream */
+        /* Tombol CTA Warm Cream (#F4ECE1) */
         .btn-brand-cta {
-            background-color: var(--color-cream) !important;
-            color: var(--color-dark) !important;
-            border: 2px solid var(--color-sand) !important;
-            font-family: 'Outfit', sans-serif;
-            font-weight: 700;
+            background-color: #F4ECE1 !important;
+            color: #282A37 !important;
+            border: 1.5px solid #F4ECE1 !important;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
             padding: 11px 26px;
             border-radius: 50px;
-            transition: all 0.25s ease;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
         }
 
         .btn-brand-cta:hover {
-            background-color: #FFFFFF !important;
-            border-color: var(--color-slate-blue) !important;
-            color: var(--color-dark) !important;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(72, 75, 106, 0.22);
+            background-color: #FAF1DC !important;
+            border-color: #FAF1DC !important;
+            color: #282A37 !important;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(15, 17, 28, 0.28);
         }
 
         .btn-brand-outline {
@@ -298,14 +377,20 @@
 </head>
 <body>
 
-<!-- Navigation Bar (Menggunakan Deep Slate Indigo #484B6A) -->
-<nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top py-3">
-    <div class="container">
-        <a class="navbar-brand navbar-brand-logo d-flex align-items-center gap-2 text-white" href="<?= BASE_URL ?>">
-            <span class="p-2 rounded-circle d-inline-flex align-items-center justify-content-center" style="background-color: var(--color-cream); color: var(--color-dark); width: 40px; height: 40px; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
-                <i class="bi bi-stars fs-5"></i>
+<!-- Navigation Bar (Navy #3B3E52 Menyentuh Top 0) -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top py-2.5 px-3 px-lg-5">
+    <div class="container-fluid px-0">
+        <a class="navbar-brand navbar-brand-logo d-flex align-items-center gap-2 text-white whitespace-nowrap" href="<?= BASE_URL ?>">
+            <span class="p-2 rounded-circle d-inline-flex align-items-center justify-content-center" style="background-color: #F4ECE1; color: #282A37; width: 38px; height: 38px; box-shadow: 0 2px 8px rgba(0,0,0,0.18);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#282A37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 4l-7.5 7.5"/>
+                    <path d="M9.6 11l3.4 3.4"/>
+                    <path d="M10.8 9.8L3.8 14.6l5.6 5.6 4.8-7Z"/>
+                    <path d="M5.6 16.4l2-2"/>
+                    <path d="M7.6 18.4l2-2"/>
+                </svg>
             </span>
-            <span>Kos<span style="color: var(--color-cream);">Clean</span></span>
+            <span>Kos<span style="color: #F4ECE1;">Clean</span></span>
         </a>
 
         <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
@@ -313,28 +398,28 @@
         </button>
 
         <div class="collapse navbar-collapse" id="navbarMain">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-lg-1">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-lg-1" id="mainNav">
                 <li class="nav-item">
-                    <a class="nav-link active" href="<?= BASE_URL ?>">Beranda</a>
+                    <a class="nav-link whitespace-nowrap" href="<?= BASE_URL ?>#beranda">Beranda</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="<?= BASE_URL ?>#layanan">Katalog Paket</a>
+                    <a class="nav-link whitespace-nowrap" href="<?= BASE_URL ?>#layanan">Katalog Paket</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="<?= BASE_URL ?>#area">Area Semarang</a>
+                    <a class="nav-link whitespace-nowrap" href="<?= BASE_URL ?>#area">Area Semarang</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="<?= BASE_URL ?>/home/terms">Syarat & Ketentuan</a>
+                    <a class="nav-link whitespace-nowrap" href="<?= BASE_URL ?>/home/terms">Syarat &amp; Ketentuan</a>
                 </li>
             </ul>
 
             <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
                 <?php if (is_logged_in()): ?>
                     <div class="dropdown">
-                        <button class="btn btn-outline-light dropdown-toggle rounded-pill px-3 py-2 d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" style="border-color: rgba(250, 241, 220, 0.4);">
-                            <i class="bi bi-person-circle"></i>
-                            <span class="font-heading"><?= e($_SESSION['nama_lengkap'] ?? 'Akun Saya') ?></span>
-                            <span class="badge rounded-pill ms-1" style="background-color: var(--color-cream); color: var(--color-dark);">
+                        <button class="btn btn-outline-light dropdown-toggle rounded-pill px-3 py-2 d-flex align-items-center gap-2 whitespace-nowrap" type="button" data-bs-toggle="dropdown" style="border-color: rgba(244, 236, 225, 0.35); background: rgba(255, 255, 255, 0.08);">
+                            <i class="bi bi-person-circle" style="color: #F3F4F6;"></i>
+                            <span class="font-heading" style="color: #F3F4F6 !important; font-weight: 600;"><?= e($_SESSION['nama_lengkap'] ?? 'Akun Saya') ?></span>
+                            <span class="badge rounded-pill ms-1" style="background-color: #F4ECE1; color: #282A37; font-weight: 600;">
                                 <?= ucfirst(e($_SESSION['role'] ?? '')) ?>
                             </span>
                         </button>
@@ -344,12 +429,16 @@
                                 <li><a class="dropdown-item rounded-3 py-2" href="<?= BASE_URL ?>/admin/orders"><i class="bi bi-card-checklist me-2 text-primary"></i>Manajemen Pesanan</a></li>
                                 <li><a class="dropdown-item rounded-3 py-2" href="<?= BASE_URL ?>/admin/layanan"><i class="bi bi-grid me-2 text-primary"></i>Kelola Layanan</a></li>
                                 <li><a class="dropdown-item rounded-3 py-2" href="<?= BASE_URL ?>/admin/jurnal"><i class="bi bi-journal-text me-2 text-primary"></i>Jurnal Akuntansi</a></li>
+                                <li><a class="dropdown-item rounded-3 py-2" href="<?= BASE_URL ?>/admin/bukuBesar"><i class="bi bi-journal-bookmark-fill me-2 text-primary"></i>Buku Besar</a></li>
                                 <li><a class="dropdown-item rounded-3 py-2" href="<?= BASE_URL ?>/admin/labaRugi"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Laporan Laba/Rugi</a></li>
                                 <li><a class="dropdown-item rounded-3 py-2" href="<?= BASE_URL ?>/admin/aset"><i class="bi bi-tools me-2 text-primary"></i>Aset &amp; Depresiasi</a></li>
+                                <li><a class="dropdown-item rounded-3 py-2" href="<?= BASE_URL ?>/admin/ulasan"><i class="bi bi-chat-square-quote-fill me-2 text-primary"></i>Kelola Ulasan</a></li>
                                 <li><hr class="dropdown-divider" style="border-color: var(--color-sand);"></li>
                                 <li><a class="dropdown-item rounded-3 py-2 fw-bold" href="<?= BASE_URL ?>/laporan" style="color: var(--color-dark);"><i class="bi bi-bar-chart-line-fill me-2"></i>Pusat Laporan SAK</a></li>
                             <?php elseif ($_SESSION['role'] === 'karyawan'): ?>
                                 <li><a class="dropdown-item rounded-3 py-2" href="<?= BASE_URL ?>/karyawan"><i class="bi bi-person-workspace me-2 text-success"></i>Dashboard Cleaner</a></li>
+                                <li><a class="dropdown-item rounded-3 py-2" href="<?= BASE_URL ?>/karyawan/riwayatAbsensi"><i class="bi bi-calendar-check me-2 text-success"></i>Riwayat Absensi</a></li>
+                                <li><a class="dropdown-item rounded-3 py-2" href="<?= BASE_URL ?>/karyawan/riwayatTugas"><i class="bi bi-clipboard2-check me-2 text-success"></i>Riwayat Tugas</a></li>
                             <?php else: ?>
                                 <li><a class="dropdown-item rounded-3 py-2" href="<?= BASE_URL ?>/pelanggan/dashboard"><i class="bi bi-clock-history me-2 text-primary"></i>Pesanan Saya</a></li>
                                 <li><a class="dropdown-item rounded-3 py-2" href="<?= BASE_URL ?>/booking"><i class="bi bi-calendar-plus me-2 text-success"></i>Booking Baru</a></li>
@@ -359,13 +448,15 @@
                         </ul>
                     </div>
                 <?php else: ?>
-                    <a href="<?= BASE_URL ?>/auth/login" class="btn btn-outline-light rounded-pill px-4" style="border-color: rgba(250,241,220,0.5); color: var(--color-cream);">Masuk</a>
-                    <a href="<?= BASE_URL ?>/auth/register" class="btn btn-brand-cta">Daftar</a>
+                    <a href="<?= BASE_URL ?>/auth/login" class="btn btn-outline-light rounded-pill px-4 whitespace-nowrap" style="border-color: rgba(250,241,220,0.5); color: var(--color-cream);">Masuk</a>
+                    <a href="<?= BASE_URL ?>/auth/register" class="btn btn-brand-cta whitespace-nowrap">Daftar</a>
                 <?php endif; ?>
 
-                <a href="<?= BASE_URL ?>/booking" class="btn btn-brand-cta d-none d-md-inline-flex align-items-center gap-1 shadow-sm">
+                <?php if (!is_logged_in() || ($_SESSION['role'] ?? '') !== 'karyawan'): ?>
+                <a href="<?= BASE_URL ?>/booking" class="btn btn-brand-cta whitespace-nowrap d-none d-md-inline-flex align-items-center gap-1 shadow-sm">
                     <i class="bi bi-stars"></i> Pesan di Semarang
                 </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>

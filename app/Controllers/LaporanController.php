@@ -122,5 +122,34 @@ class LaporanController extends Controller
 
         $this->view('laporan/arus_kas', $data);
     }
+
+    /**
+     * Buku Besar (General Ledger) per Akun & Saldo Berjalan (/laporan/bukuBesar)
+     */
+    public function bukuBesar()
+    {
+        $kodeAkun  = trim($_GET['akun'] ?? '111');
+        $startDate = trim($_GET['start'] ?? date('Y-m-01'));
+        $endDate   = trim($_GET['end'] ?? date('Y-m-d'));
+
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $startDate)) {
+            $startDate = date('Y-m-01');
+        }
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $endDate)) {
+            $endDate = date('Y-m-d');
+        }
+
+        $report = $this->accountingModel->getBukuBesar($kodeAkun, $startDate, $endDate);
+
+        $data = [
+            'title'      => 'Buku Besar (General Ledger) - KosClean',
+            'report'     => $report,
+            'formAction' => BASE_URL . '/laporan/bukuBesar',
+            'backUrl'    => BASE_URL . '/laporan',
+            'backLabel'  => 'Kembali ke Menu Laporan',
+        ];
+
+        $this->view('laporan/buku_besar', $data);
+    }
 }
 

@@ -26,3 +26,10 @@ define('DB_PASS', '');
 define('DB_NAME', 'db_jasabersih');
 define('DB_PORT', '3306');
 define('DB_CHARSET', 'utf8mb4');
+
+// Daftar Nomor WhatsApp Admin CS KosClean
+define('ADMIN_WHATSAPP_LIST', [
+    ['label' => 'Admin 1', 'number' => '62859131033551', 'display' => '+62 859-1310-33551'],
+    ['label' => 'Admin 2', 'number' => '62895390472828', 'display' => '+62 895-3904-72828'],
+    ['label' => 'Admin 3', 'number' => '6285742640017',  'display' => '+62 857-4264-0017'],
+]);

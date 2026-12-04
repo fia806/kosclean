@@ -133,10 +133,14 @@ class OrderController extends Controller
         $orderId = $_GET['order_id'] ?? '';
         $pesanan = !empty($orderId) ? $this->pesananModel->getByIdWithDetails($orderId) : null;
 
+        $adminList = defined('ADMIN_WHATSAPP_LIST') ? ADMIN_WHATSAPP_LIST : [['label' => 'Admin', 'number' => '6285742640017']];
+        $waText    = "Halo Admin KosClean, saya sudah menyelesaikan pembayaran untuk Order #" . $orderId;
+
         $this->view('booking/success', [
             'title'   => 'Pembayaran Berhasil - KosClean',
             'pesanan' => $pesanan,
-            'linkWa'  => 'https://wa.me/6281234567890?text=' . rawurlencode("Halo Admin KosClean, saya sudah menyelesaikan pembayaran untuk Order #" . $orderId)
+            'linkWa'  => 'https://wa.me/' . $adminList[0]['number'] . '?text=' . rawurlencode($waText),
+            'waText'  => $waText
         ]);
     }
 }

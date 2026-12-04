@@ -169,7 +169,7 @@ class Auth extends Controller
     {
         switch ($role) {
             case 'admin':
-                $this->redirect('admin');
+                $this->redirect('admin/dashboard');
                 break;
             case 'karyawan':
                 $this->redirect('karyawan');

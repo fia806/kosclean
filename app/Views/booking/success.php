@@ -48,9 +48,23 @@
 
                 <!-- TOMBOL KONFIRMASI KE WA ADMIN -->
                 <div class="d-grid gap-2">
-                    <a href="<?= $linkWa ?>" target="_blank" class="btn btn-lg fw-bold py-3 shadow d-flex align-items-center justify-content-center gap-2 rounded-pill text-white" style="background-color: #25D366; border: none; font-family: 'Outfit', sans-serif;">
-                        <i class="bi bi-whatsapp fs-5"></i> Konfirmasi ke WA Admin (Semarang)
-                    </a>
+                    <?php if (defined('ADMIN_WHATSAPP_LIST') && !empty($waText)): ?>
+                        <div class="row g-2">
+                            <?php foreach (ADMIN_WHATSAPP_LIST as $adm): ?>
+                            <div class="col-md-4">
+                                <a href="https://wa.me/<?= e($adm['number']) ?>?text=<?= rawurlencode($waText) ?>" target="_blank"
+                                   class="btn w-100 fw-bold py-2 shadow-sm d-flex align-items-center justify-content-center gap-2 rounded-pill text-white"
+                                   style="background-color: #25D366; border: none; font-family: 'Outfit', sans-serif;">
+                                    <i class="bi bi-whatsapp"></i> <?= e($adm['label']) ?>
+                                </a>
+                            </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php else: ?>
+                        <a href="<?= $linkWa ?>" target="_blank" class="btn btn-lg fw-bold py-3 shadow d-flex align-items-center justify-content-center gap-2 rounded-pill text-white" style="background-color: #25D366; border: none; font-family: 'Outfit', sans-serif;">
+                            <i class="bi bi-whatsapp fs-5"></i> Konfirmasi ke WA Admin (Semarang)
+                        </a>
+                    <?php endif; ?>
                     
                     <a href="<?= BASE_URL ?>/pelanggan/dashboard" class="btn btn-brand-outline py-2 mt-2">
                         Lihat Riwayat Pesanan Saya
