@@ -157,6 +157,16 @@ class Database
     }
 
     /**
+     * Cek apakah saat ini berada di dalam transaksi database aktif
+     *
+     * @return bool
+     */
+    public function inTransaction(): bool
+    {
+        return $this->dbh->inTransaction();
+    }
+
+    /**
      * Commit transaksi jika seluruh query berhasil
      *
      * @return bool

@@ -266,7 +266,8 @@ class Booking extends Controller
             die("Pesanan tidak ditemukan.");
         }
 
-        $noWaAdmin = '6281234567890';
+        $adminList = defined('ADMIN_WHATSAPP_LIST') ? ADMIN_WHATSAPP_LIST : [['label' => 'Admin', 'number' => '6285742640017']];
+        $noWaAdmin = $adminList[0]['number'];
         $pesanWa = "Halo Admin KosClean Semarang,\n\n"
                  . "Saya ingin konfirmasi pesanan jasa bersih kos:\n"
                  . "• ID Pesanan: {$pesanan['id_pesanan']}\n"
@@ -283,10 +284,74 @@ class Booking extends Controller
         $data = [
             'title'   => 'Pesanan Berhasil - KosClean',
             'pesanan' => $pesanan,
-            'linkWa'  => $linkWa
+            'linkWa'  => $linkWa,
+            'waText'  => $pesanWa
         ];
 
         $this->view('booking/success', $data);
+    }
+
+    /**
+     * Refresh Snap Token — dipanggil jika token lama sudah expired
+     * Token Midtrans expired ~24 jam, perlu di-renew sebelum bisa bayar
+     */
+    public function refreshToken($id_pesanan = null)
+    {
+        if (empty($id_pesanan)) {
+            $this->json(['success' => false, 'message' => 'ID Pesanan diperlukan.'], 400);
+        }
+
+        $pesanan = $this->pesananModel->getByIdWithDetails($id_pesanan);
+        if (!$pesanan) {
+            $this->json(['success' => false, 'message' => 'Pesanan tidak ditemukan.'], 404);
+        }
+
+        // Jika sudah lunas, tidak perlu refresh token
+        if ($pesanan['status_pembayaran'] === 'lunas') {
+            $this->json(['success' => false, 'message' => 'Pesanan ini sudah berstatus LUNAS. Tidak perlu bayar lagi.'], 400);
+        }
+
+        require_once __DIR__ . '/../../config/midtrans.php';
+
+        // Bangun order_id baru agar Midtrans tidak reject "order_id already used"
+        // Gunakan suffix timestamp untuk membedakan dari request sebelumnya
+        $newOrderId = $id_pesanan . '-R' . date('His');
+
+        $params = [
+            'transaction_details' => [
+                'order_id'     => $newOrderId,
+                'gross_amount' => (int)$pesanan['total_harga'],
+            ],
+            'customer_details' => [
+                'first_name' => $pesanan['nama_pelanggan'],
+                'email'      => $pesanan['email_pelanggan'] ?? 'customer@email.com',
+                'phone'      => $pesanan['telp_pelanggan'] ?? '08123456789',
+            ],
+            'item_details' => [
+                [
+                    'id'       => (string)($pesanan['id_layanan'] ?? 1),
+                    'price'    => (int)$pesanan['total_harga'],
+                    'quantity' => 1,
+                    'name'     => substr($pesanan['nama_layanan'] ?? 'Jasa Bersih Kos', 0, 50),
+                ]
+            ]
+        ];
+
+        try {
+            $newToken = \Midtrans\Snap::getSnapToken($params);
+            // Simpan token baru ke DB (overwrite token lama)
+            $this->pesananModel->setSnapToken($id_pesanan, $newToken);
+            $this->json([
+                'success'   => true,
+                'snap_token' => $newToken,
+                'message'   => 'Token pembayaran berhasil diperbarui.'
+            ]);
+        } catch (Exception $e) {
+            $this->json([
+                'success' => false,
+                'message' => 'Gagal memperbarui token: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
     /**

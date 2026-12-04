@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/../layouts/header.php'; ?>
+<?php require_once __DIR__ . '/../layouts/admin_header.php'; ?>
 
 <div class="container py-4 my-3">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
@@ -13,6 +13,9 @@
             <button type="button" class="btn btn-brand-primary btn-sm shadow" data-bs-toggle="modal" data-bs-target="#modalInputPengeluaran">
                 <i class="bi bi-dash-circle-fill me-1"></i>Input Transaksi Pengeluaran
             </button>
+            <a href="<?= BASE_URL ?>/admin/bukuBesar" class="btn btn-brand-outline btn-sm">
+                <i class="bi bi-journal-bookmark-fill me-1"></i>Buku Besar
+            </a>
             <a href="<?= BASE_URL ?>/admin/labaRugi" class="btn btn-brand-outline btn-sm">
                 <i class="bi bi-graph-up me-1"></i>Laba/Rugi
             </a>
@@ -151,4 +154,4 @@
     </div>
 </div>
 
-<?php require_once __DIR__ . '/../layouts/footer.php'; ?>
+<?php require_once __DIR__ . '/../layouts/admin_footer.php'; ?>

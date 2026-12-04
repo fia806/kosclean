@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/../layouts/header.php'; ?>
+<?php require_once __DIR__ . '/../layouts/admin_header.php'; ?>
 
 <div class="container py-4 my-3">
     <div class="mb-4">
@@ -20,6 +20,14 @@
                 'desc'  => 'Pergerakan saldo masuk & keluar pada akun Kas Tunai (111) dan Kas Bank (112) beserta saldo awal & akhir.',
                 'color' => '#1565C0',
                 'badge' => 'Akun 111 & 112'
+            ],
+            [
+                'url'   => BASE_URL . '/laporan/bukuBesar',
+                'icon'  => 'bi-journal-bookmark-fill',
+                'title' => 'Buku Besar',
+                'desc'  => 'General Ledger: mutasi riwayat transaksi kronologis dan saldo berjalan per masing-masing akun COA.',
+                'color' => '#3B3E52',
+                'badge' => 'General Ledger'
             ],
             [
                 'url'   => BASE_URL . '/laporan/neracaSaldo',
@@ -95,6 +103,9 @@
                     <a href="<?= BASE_URL ?>/admin/jurnal" class="btn btn-brand-outline btn-sm">
                         <i class="bi bi-journal-text me-1"></i>Jurnal Umum
                     </a>
+                    <a href="<?= BASE_URL ?>/admin/bukuBesar" class="btn btn-brand-outline btn-sm">
+                        <i class="bi bi-journal-bookmark-fill me-1"></i>Buku Besar
+                    </a>
                     <a href="<?= BASE_URL ?>/admin/aset" class="btn btn-brand-outline btn-sm">
                         <i class="bi bi-tools me-1"></i>Aset & Depresiasi
                     </a>
@@ -110,5 +121,5 @@
     </div>
 </div>
 
-<?php require_once __DIR__ . '/../layouts/footer.php'; ?>
+<?php require_once __DIR__ . '/../layouts/admin_footer.php'; ?>
 

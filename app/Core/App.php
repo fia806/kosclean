@@ -44,8 +44,15 @@ class App
 
         // 2. Evaluasi Method
         if (isset($url[1])) {
+            $camelMethod = (strpos($url[1], '-') !== false)
+                ? lcfirst(str_replace(' ', '', ucwords(str_replace('-', ' ', $url[1]))))
+                : $url[1];
+
             if (method_exists($this->controller, $url[1])) {
                 $this->method = $url[1];
+                unset($url[1]);
+            } elseif ($camelMethod !== $url[1] && method_exists($this->controller, $camelMethod)) {
+                $this->method = $camelMethod;
                 unset($url[1]);
             } else {
                 // Method tidak ditemukan -> Tampilkan 404

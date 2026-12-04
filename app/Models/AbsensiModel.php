@@ -31,13 +31,15 @@ class AbsensiModel
      */
     public function clockIn(int $id_karyawan, ?string $fotoMasuk = null)
     {
-        // Cek jika sudah clock in hari ini
+        // Cek jika sudah clock-in hari ini (cek DB langsung, bukan cache)
         $existing = $this->getTodayAttendance($id_karyawan);
         if ($existing) {
-            return false;
+            return false; // Sudah ada record hari ini, tolak
         }
 
-        $sql = "INSERT INTO {$this->table} (id_karyawan, tanggal, jam_masuk, foto_masuk, status_kehadiran, status_presensi)
+        // INSERT dengan ON DUPLICATE KEY UPDATE sebagai safety net tambahan
+        // (UNIQUE KEY uq_karyawan_tanggal di DB sudah memastikan tidak duplikat)
+        $sql = "INSERT IGNORE INTO {$this->table} (id_karyawan, tanggal, jam_masuk, foto_masuk, status_kehadiran, status_presensi)
                 VALUES (:id_karyawan, CURDATE(), CURTIME(), :foto_masuk, 'hadir', 'aktif_bekerja')";
 
         $this->db->query($sql);

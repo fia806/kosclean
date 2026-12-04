@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/../layouts/header.php'; ?>
+<?php require_once __DIR__ . '/../layouts/karyawan_header.php'; ?>
 
 <div class="container py-4 my-3">
     <!-- Header Dashboard Cleaner -->
@@ -64,8 +64,13 @@
             <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="background-color: var(--color-cream); color: var(--color-dark); width: 72px; height: 72px; border: 2px solid var(--color-sand);">
                 <i class="bi bi-calendar-check fs-2"></i>
             </div>
-            <h5 class="font-heading" style="color: var(--color-heading);">Belum Ada Tugas Ditugaskan</h5>
-            <p class="font-body small mb-0" style="color: var(--color-body-text);">Admin belum menetapkan tugas pembersihan untuk akun Anda saat ini.</p>
+            <h5 class="font-heading" style="color: var(--color-heading);">Tidak Ada Tugas Aktif</h5>
+            <p class="font-body small mb-3" style="color: var(--color-body-text);">
+                Belum ada tugas baru saat ini. Tugas yang sudah selesai dapat dilihat di menu <strong>Riwayat Tugas</strong>.
+            </p>
+            <a href="<?= BASE_URL ?>/karyawan/riwayatTugas" class="btn btn-brand-outline btn-sm px-4">
+                <i class="bi bi-clipboard2-check me-1"></i> Lihat Riwayat Tugas
+            </a>
         </div>
     <?php else: ?>
         <div class="row g-4">
@@ -302,4 +307,4 @@ if (modalOut) {
 }
 </script>
 
-<?php require_once __DIR__ . '/../layouts/footer.php'; ?>
+<?php require_once __DIR__ . '/../layouts/karyawan_footer.php'; ?>

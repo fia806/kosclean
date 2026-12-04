@@ -234,4 +234,62 @@ class Karyawan extends Controller
         set_flash('success', 'Pekerjaan selesai! Foto SESUDAH berhasil diunggah dan kini menunggu Quality Control (QC) dari Admin.');
         $this->redirect('karyawan');
     }
+
+    /**
+     * Halaman Riwayat Absensi (30 hari terakhir)
+     */
+    public function riwayatAbsensi()
+    {
+        $id_karyawan    = $_SESSION['user_id'];
+        $riwayatAbsensi = $this->absensiModel->getHistory($id_karyawan, 30);
+
+        // Hitung statistik ringkasan
+        $totalHadir    = count($riwayatAbsensi);
+        $totalSelesai  = 0;
+        $totalAktif    = 0;
+        foreach ($riwayatAbsensi as $r) {
+            if (($r['status_presensi'] ?? '') === 'selesai_shift') $totalSelesai++;
+            if (($r['status_presensi'] ?? '') === 'aktif_bekerja') $totalAktif++;
+        }
+
+        $data = [
+            'title'          => 'Riwayat Absensi - KosClean',
+            'riwayatAbsensi' => $riwayatAbsensi,
+            'totalHadir'     => $totalHadir,
+            'totalSelesai'   => $totalSelesai,
+            'totalAktif'     => $totalAktif,
+        ];
+
+        $this->view('karyawan/riwayat_absensi', $data);
+    }
+
+    /**
+     * Halaman Riwayat Semua Tugas (termasuk yang sudah selesai)
+     */
+    public function riwayatTugas()
+    {
+        $id_karyawan = $_SESSION['user_id'];
+        $semuaTugas  = $this->tugasModel->getAllByKaryawanId($id_karyawan);
+
+        $totalTugas     = count($semuaTugas);
+        $totalSelesai   = 0;
+        $totalMenungguQc = 0;
+        $totalProses    = 0;
+        foreach ($semuaTugas as $t) {
+            if (($t['status_tugas'] ?? '') === 'selesai')      $totalSelesai++;
+            if (($t['status_tugas'] ?? '') === 'menunggu_qc')  $totalMenungguQc++;
+            if (($t['status_tugas'] ?? '') === 'proses')       $totalProses++;
+        }
+
+        $data = [
+            'title'           => 'Riwayat Tugas - KosClean',
+            'semuaTugas'      => $semuaTugas,
+            'totalTugas'      => $totalTugas,
+            'totalSelesai'    => $totalSelesai,
+            'totalMenungguQc' => $totalMenungguQc,
+            'totalProses'     => $totalProses,
+        ];
+
+        $this->view('karyawan/riwayat_tugas', $data);
+    }
 }
